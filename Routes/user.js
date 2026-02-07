@@ -2,6 +2,8 @@ const express = require("express");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const User = require("../Models/User");
+const isAuth = require("../Middleware/isAuth");
+const Order = require("../Models/Order");
 
 const Route = express.Router();
 
@@ -69,6 +71,19 @@ Route.post("/login", async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ message: error });
+  }
+});
+
+// 🔹 GET CURRENT USER ORDERS
+Route.get("/orders", isAuth, async (req, res) => {
+  try {
+    const orders = await Order.find({ user: req.user.id }).sort({
+      createdAt: -1,
+    });
+
+    res.json(orders);
+  } catch (err) {
+    res.status(500).json({ message: "Error fetching orders" });
   }
 });
 
