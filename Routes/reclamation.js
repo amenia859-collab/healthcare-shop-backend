@@ -16,7 +16,7 @@ Route.post("/", async (req, res) => {
 
     const mailOptions = {
       from: email,
-      to: process.env.EMAIL_USER, // your email (admin)
+      to: process.env.ADMIN_EMAIL,
       subject: "New Reclamation from Website",
       html: `
         <h3>New customer reclamation</h3>
