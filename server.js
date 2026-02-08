@@ -16,7 +16,6 @@ app.use("/api/products", require("./Routes/product"));
 app.use("/api/orders", require("./Routes/order"));
 app.use("/api/admin", require("./Routes/admin"));
 app.use("/api/payment", require("./Routes/payment"));
-app.use("/api/reclamations", require("./Routes/reclamation"));
 
 app.listen(PORT, () => {
   console.log("Server is running on PORT 5000 at http://localhost:5000 ");
