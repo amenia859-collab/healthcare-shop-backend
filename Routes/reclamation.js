@@ -1,29 +1,39 @@
 const express = require("express");
-const Reclamation = require("../Models/Reclamation");
-const isAuth = require("../Middleware/isAuth");
-const sendEmail = require("../utils/email-sender");
-
 const Route = express.Router();
+const nodemailer = require("nodemailer");
 
-Route.post("/", isAuth, async (req, res) => {
-  const { subject, message } = req.body;
+Route.post("/", async (req, res) => {
+  try {
+    const { message, email, name } = req.body;
 
-  if (!message) {
-    return res.status(400).json({ message: "Message required" });
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: process.env.ADMIN_EMAIL,
+        pass: process.env.ADMIN_EMAIL_PASSWORD,
+      },
+    });
+
+    const mailOptions = {
+      from: email,
+      to: process.env.EMAIL_USER, // your email (admin)
+      subject: "New Reclamation from Website",
+      html: `
+        <h3>New customer reclamation</h3>
+        <p><b>Name:</b> ${name}</p>
+        <p><b>Email:</b> ${email}</p>
+        <p><b>Message:</b></p>
+        <p>${message}</p>
+      `,
+    };
+
+    await transporter.sendMail(mailOptions);
+
+    res.json({ msg: "Email sent successfully" });
+  } catch (err) {
+    console.log(err);
+    res.status(500).json("Error sending email");
   }
-
-  const reclamation = await Reclamation.create({
-    user: req.user.id,
-    subject,
-    message,
-  });
-
-  await sendEmail(
-    `📩 New Reclamation: ${subject}`,
-    `User ID: ${req.user.id}\n\nMessage:\n${message}`,
-  );
-
-  res.status(201).json({ message: "Reclamation sent successfully" });
 });
 
 module.exports = Route;
